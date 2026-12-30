@@ -455,6 +455,8 @@ button,
 .select,
 .textarea {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   font: inherit;
   font-size: 13.5px;
   color: var(--text);
@@ -1202,6 +1204,13 @@ button,
   overflow: hidden;
 }
 
+.view-root.is-calendar.is-agenda {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* ------------------------------------------------------------------- pages */
 
 .page {
@@ -1658,6 +1667,15 @@ button,
   min-height: 0;
   overflow: auto;
   position: relative;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.time-scroll.is-pinching {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .time-canvas {
@@ -5092,6 +5110,25 @@ html[data-theme="dark"] .modal-backdrop {
 
   .page-inner {
     gap: 14px;
+  }
+
+  .form-grid,
+  .form-row-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-grid > .field,
+  .form-row-3 > .field {
+    min-width: 0;
+  }
+
+  .input[type="date"],
+  .input[type="time"],
+  .input[type="datetime-local"] {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    min-width: 0;
   }
 
   .planner-tabs-row {

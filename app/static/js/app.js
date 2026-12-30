@@ -383,7 +383,9 @@ function renderTopbar() {
 /* ------------------------------------------------------------------ rendering */
 
 function renderCurrentView() {
-  $viewRoot.className = `view-root${state.view === "calendar" ? " is-calendar" : ""}`;
+  const isCalendar = state.view === "calendar";
+  const isAgenda = isCalendar && state.calMode === "agenda";
+  $viewRoot.className = `view-root${isCalendar ? " is-calendar" : ""}${isAgenda ? " is-agenda" : ""}`;
   if (state.view === "calendar") {
     renderCalendarView($viewRoot);
   } else if (state.view === "planner") {

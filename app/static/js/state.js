@@ -64,6 +64,10 @@ function readHiddenTags() {
 const today = startOfDay(new Date());
 const savedMode = readStorage("giocalendar.calMode", "month");
 const savedPlannerTab = readStorage("giocalendar.plannerTab", "meals");
+const rawHourHeight = Number(readStorage("giocalendar.hourHeight", "56"));
+const savedHourHeight = Number.isFinite(rawHourHeight)
+  ? Math.min(160, Math.max(32, rawHourHeight))
+  : 56;
 
 export const state = {
   settings: {
@@ -88,6 +92,7 @@ export const state = {
   miniDate: today,
   plannerDate: today,
   plannerTab: savedPlannerTab === "grocery" ? "grocery" : "meals",
+  hourHeight: savedHourHeight,
   groceryFilter: "all",
   recipeSearch: "",
   agendaSearch: "",

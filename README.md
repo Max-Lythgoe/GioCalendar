@@ -8,7 +8,7 @@ Built with **zero third-party dependencies**: a Python standard-library HTTP ser
 
 ## What’s inside
 
-- **Google Calendar–style calendar** with Month, Week, Day, and Agenda views — including a quick search bar in Agenda for filtering the next 30 days by event title, tag, person, place, or notes
+- **Google Calendar–style calendar** with Month, Week, Day, and Agenda views — including a quick search bar in Agenda for filtering the next 30 days by event title, tag, person, place, or notes. Day and Week views support pinch-to-zoom / Ctrl-scroll time-grid zoom, saved per browser
 - **Three-step event wizard** — set the event basics, then optionally pin a location (Geoapify or OpenStreetMap search, or plain text), add a website, and attach people, then confirm details. Tag selection is a dropdown, event location links open in Apple Maps, and repeating events support **Every 2 weeks** with per-occurrence moves/skips for holiday-shifted dates
 - **People / contacts** — a simple shared contact list you can attach to events (for your own reference; no invites or notifications are sent)
 - **Custom event tags** with colors, sidebar visibility filters, and seeded tags: Work, Meal, Birthday, Movie, Holidays, Events, and **Payday**
@@ -22,7 +22,7 @@ Built with **zero third-party dependencies**: a Python standard-library HTTP ser
 - **Color palettes + custom accent + theme** — six four-color palettes with **Brick & Blush** as the default (`#D6DCE0` neutral, `#912D21` accent, `#F4D1CD` soft highlight, `#665E52` deep tone), plus custom accent fine-tuning, Light / Dark / System themes, and Sunday/Monday week start. Appearance choices are saved in each browser’s local storage, so everyone using the shared workspace can have their own palette/theme without affecting anyone else
 - **Solid SVG icon set throughout** — the icons in `/icons` (calendar, utensils, notebook, cart, gear, pencil, trash, star, and more) are used across navigation, tags, event chips, meal cards, grocery actions, and buttons, and tint automatically with the active palette and theme
 - **One shared workspace** — no per-person accounts; one calendar, meal plan, and grocery list. Optional shared password lock via `APP_PASSWORD`
-- **Phone-first mobile UI** — bottom tab navigation, a two-row touch-friendly topbar, bottom-sheet dialogs, safe-area padding, 16px inputs to avoid iOS zoom, comfortable tap targets, and fluid view transitions. **Extras** — `.ics` export, keyboard-friendly modals, login attempt throttling. External requests are limited to explicit actions: ICS sync, MealDB lookups, optional location search, and (when configured) Kroger lookups. The browser only loads images from TheMealDB when you use recipe lookup.
+- **Phone-first mobile UI** — bottom tab navigation, a two-row touch-friendly topbar, bottom-sheet dialogs, safe-area padding, 16px inputs to avoid iOS zoom, comfortable tap targets, swipe-to-dismiss sheets, and fluid view transitions. Includes a web app manifest and GioCalendar app icons for Add to Home Screen / installed PWA use. **Extras** — `.ics` export, keyboard-friendly modals, login attempt throttling. External requests are limited to explicit actions: ICS sync, MealDB lookups, optional location search, and (when configured) Kroger lookups. The browser only loads images from TheMealDB when you use recipe lookup.
 
 ---
 

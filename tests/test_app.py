@@ -140,7 +140,7 @@ class ApiTests(BaseApiTest):
         self.assertTrue(meal["system"])
 
     def test_static_icons_are_served(self):
-        for name in ("calendar", "star", "gear", "cart-shopping", "party-horn", "magnifying-glass-solid-full", "plus-solid-full", "giocalendar"):
+        for name in ("calendar", "star", "gear", "cart-shopping", "party-horn", "magnifying-glass-solid-full", "plus-solid-full", "giocalendar", "giocalendar-app"):
             status, body = self.request("GET", f"/icons/{name}.svg")
             self.assertEqual(status, 200)
             self.assertIn("<svg", body)

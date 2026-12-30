@@ -34,7 +34,9 @@ import {
   toDateKey,
 } from "./utils.js";
 
-const HOUR_PX = 56;
+const DEFAULT_HOUR_PX = 56;
+const MIN_HOUR_PX = 32;
+const MAX_HOUR_PX = 160;
 const MAX_MONTH_EVENTS = 3;
 
 /* ------------------------------------------------------------------ helpers */
@@ -303,6 +305,7 @@ function renderTimeView(container, mode) {
   const days = range.days;
   const n = days.length;
   const visible = visibleEvents();
+  const hourHeight = Math.min(MAX_HOUR_PX, Math.max(MIN_HOUR_PX, Number(state.hourHeight) || DEFAULT_HOUR_PX));
 
   const alldayEvents = visible.filter(
     (ev) => isAllDayLike(ev) && eventsOverlapRange(ev, range.start, range.end),
@@ -338,14 +341,14 @@ function renderTimeView(container, mode) {
     .join("");
 
   const labels = Array.from({ length: 24 }, (_, hour) => {
-    return `<div class="time-label" style="top:${hour * HOUR_PX + 4}px">${esc(formatHourLabel(hour))}</div>`;
+    return `<div class="time-label" style="top:calc(var(--hour-px) * ${hour} + 4px)">${esc(formatHourLabel(hour))}</div>`;
   }).join("");
 
   const colsBg = days
     .map((day) => {
       const key = toDateKey(day);
       const slots = Array.from({ length: 24 }, (_, hour) => {
-        return `<button type="button" class="time-slot" data-slot-date="${key}" data-slot-hour="${hour}" style="top:${hour * HOUR_PX}px" aria-label="Add event on ${esc(formatDateShort(day))} at ${esc(formatHourLabel(hour))}"></button>`;
+        return `<button type="button" class="time-slot" data-slot-date="${key}" data-slot-hour="${hour}" style="top:calc(var(--hour-px) * ${hour})" aria-label="Add event on ${esc(formatDateShort(day))} at ${esc(formatHourLabel(hour))}"></button>`;
       }).join("");
       return `<div class="time-col" data-date="${key}">${slots}</div>`;
     })
@@ -381,9 +384,8 @@ function renderTimeView(container, mode) {
       const blocks = items
         .map((item) => {
           const { ev, startMin, endMin, lane, cols } = item;
-          const top = (startMin / 60) * HOUR_PX + 0.5;
-          const rawHeight = ((endMin - startMin) / 60) * HOUR_PX;
-          const height = Math.max(22, rawHeight - 3);
+          const durationHours = (endMin - startMin) / 60;
+          const height = Math.max(22, durationHours * hourHeight - 3);
           const compact = height < 42;
           const left = (lane / cols) * 100;
           const width = 100 / cols;
@@ -393,7 +395,7 @@ function renderTimeView(container, mode) {
             height >= 54 || cols === 1
               ? `${formatTime(start)} – ${formatTime(end)}`
               : formatTime(start);
-          const style = `top:${top}px;height:${height}px;left:calc(${left}% + 2px);width:calc(${width}% - 4px);${eventColorStyle(eventColor(ev), currentTheme())}`;
+          const style = `top:calc(var(--hour-px) * ${startMin / 60} + 0.5px);height:max(22px, calc(var(--hour-px) * ${durationHours} - 3px));left:calc(${left}% + 2px);width:calc(${width}% - 4px);${eventColorStyle(eventColor(ev), currentTheme())}`;
           return `<button type="button" class="time-event${compact ? " compact" : ""}" data-event-id="${esc(ev.id)}" style="${style}" title="${esc(ev.title)} · ${esc(timeText)}">
             <div class="time-event-title"><span class="time-event-glyph">${tagGlyph(ev.tagName, 11, "time-event-dot")}</span>${esc(ev.title)}</div>
             <div class="time-event-time">${esc(timeText)}</div>
@@ -409,8 +411,7 @@ function renderTimeView(container, mode) {
   if (todayIndex !== -1) {
     const now = new Date();
     const minutes = now.getHours() * 60 + now.getMinutes();
-    const top = (minutes / 60) * HOUR_PX;
-    nowLine = `<div class="now-line" style="top:${top}px;left:${(todayIndex / n) * 100}%;width:${100 / n}%" aria-hidden="true"></div>`;
+    nowLine = `<div class="now-line" style="top:calc(var(--hour-px) * ${minutes / 60});left:${(todayIndex / n) * 100}%;width:${100 / n}%" aria-hidden="true"></div>`;
   }
 
   container.innerHTML = `
@@ -428,7 +429,7 @@ function renderTimeView(container, mode) {
           </div>
         </div>
         <div class="time-scroll">
-          <div class="time-canvas" style="--hour-px:${HOUR_PX}px">
+          <div class="time-canvas" style="--hour-px:${hourHeight}px">
             <div class="time-axis">${labels}</div>
             <div class="time-days" style="--days:${n}">
               <div class="time-cols-bg">${colsBg}</div>
@@ -467,7 +468,7 @@ function renderTimeView(container, mode) {
   if (scrollEl) {
     const scrollKey = state.calRange.key || `${mode}:${toDateKey(range.start)}:${toDateKey(range.end)}`;
     const saved = state.timeScroll[scrollKey];
-    scrollEl.scrollTop = typeof saved === "number" ? saved : Math.round(7.5 * HOUR_PX);
+    scrollEl.scrollTop = typeof saved === "number" ? saved : Math.round(7.5 * hourHeight);
     scrollEl.addEventListener(
       "scroll",
       () => {
@@ -475,6 +476,109 @@ function renderTimeView(container, mode) {
       },
       { passive: true },
     );
+
+    const canvas = container.querySelector(".time-canvas");
+    let liveHourHeight = hourHeight;
+    let ctrlWheelTimer = null;
+    const pointers = new Map();
+    let pinch = null;
+
+    const applyHourHeight = (nextHeight) => {
+      liveHourHeight = Math.min(MAX_HOUR_PX, Math.max(MIN_HOUR_PX, nextHeight));
+      canvas?.style.setProperty("--hour-px", `${liveHourHeight}px`);
+    };
+
+    const zoomAroundPoint = (nextHeight, clientY) => {
+      const startHour = liveHourHeight;
+      const rect = scrollEl.getBoundingClientRect();
+      const focusOffset = clientY - rect.top;
+      const focusHour = (scrollEl.scrollTop + focusOffset) / startHour;
+      applyHourHeight(nextHeight);
+      const nextScroll = focusHour * liveHourHeight - focusOffset;
+      const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+      scrollEl.scrollTop = Math.min(maxScroll, Math.max(0, nextScroll));
+    };
+
+    const commitZoom = () => {
+      if (Math.abs(liveHourHeight - hourHeight) < 0.5) return;
+      state.hourHeight = Math.round(liveHourHeight);
+      state.timeScroll[scrollKey] = scrollEl.scrollTop;
+      savePreference("giocalendar.hourHeight", state.hourHeight);
+      renderTimeView(container, mode);
+    };
+
+    scrollEl.addEventListener(
+      "wheel",
+      (event) => {
+        if (!(event.ctrlKey || event.metaKey)) return;
+        event.preventDefault();
+        const startHour = liveHourHeight;
+        const nextHeight = startHour * Math.exp(-event.deltaY * 0.0015);
+        zoomAroundPoint(nextHeight, event.clientY);
+        window.clearTimeout(ctrlWheelTimer);
+        ctrlWheelTimer = window.setTimeout(commitZoom, 140);
+      },
+      { passive: false },
+    );
+
+    const pinchDistance = () => {
+      const [a, b] = [...pointers.values()];
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    };
+
+    scrollEl.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = {
+          startDistance: Math.max(1, pinchDistance()),
+          startHour: liveHourHeight,
+          startScroll: scrollEl.scrollTop,
+          startMidpoint: (a.y + b.y) / 2,
+        };
+        scrollEl.classList.add("is-pinching");
+        for (const pointerId of pointers.keys()) {
+          try {
+            scrollEl.setPointerCapture(pointerId);
+          } catch {
+            /* pointer capture may be unavailable */
+          }
+        }
+      }
+    });
+
+    scrollEl.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size !== 2 || !pinch) return;
+      event.preventDefault();
+      const rect = scrollEl.getBoundingClientRect();
+      const focusOffset = pinch.startMidpoint - rect.top;
+      const focusHour = (pinch.startScroll + focusOffset) / pinch.startHour;
+      const nextHeight = pinch.startHour * (pinchDistance() / pinch.startDistance);
+      applyHourHeight(nextHeight);
+      const nextScroll = focusHour * liveHourHeight - focusOffset;
+      const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+      scrollEl.scrollTop = Math.min(maxScroll, Math.max(0, nextScroll));
+    });
+
+    const endPointer = (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.delete(event.pointerId);
+      try {
+        scrollEl.releasePointerCapture(event.pointerId);
+      } catch {
+        /* ignore */
+      }
+      if (pinch && pointers.size < 2) {
+        pinch = null;
+        scrollEl.classList.remove("is-pinching");
+        commitZoom();
+      }
+    };
+    scrollEl.addEventListener("pointerup", endPointer);
+    scrollEl.addEventListener("pointercancel", endPointer);
   }
 }
 
@@ -1200,6 +1304,8 @@ export function openEventForm(ev = null, defaults = {}) {
       const errorBox = panel.querySelector("#ev-error");
       const startDateInput = panel.querySelector("#ev-start-date");
       const endDateInput = panel.querySelector("#ev-end-date");
+      const startTimeInput = panel.querySelector("#ev-start-time");
+      const endTimeInput = panel.querySelector("#ev-end-time");
       const locationInput = panel.querySelector("#ev-location");
       const locationResults = panel.querySelector("#ev-location-results");
       const locationSelected = panel.querySelector("#ev-location-selected");
@@ -1280,18 +1386,80 @@ export function openEventForm(ev = null, defaults = {}) {
         return true;
       };
 
+      let endDateTouched = editing;
+
+      const oneHourLater = (timeValue) => {
+        const [hours, minutes] = String(timeValue || "")
+          .split(":")
+          .map(Number);
+        if (!Number.isFinite(hours)) return "10:00";
+        if (hours >= 23) return "23:59";
+        return `${pad2(hours + 1)}:${pad2(Number.isFinite(minutes) ? minutes : 0)}`;
+      };
+
+      const syncEndFromStart = ({ force = false } = {}) => {
+        const sd = startDateInput.value;
+        if (!sd) return;
+        if (allDayInput.checked) {
+          if (force || !endDateTouched || !endDateInput.value || endDateInput.value < sd) {
+            endDateInput.value = sd;
+          }
+          return;
+        }
+        const st = startTimeInput?.value || "";
+        if (!st) return;
+        const nextEndTime = st >= "23:00" ? "23:59" : oneHourLater(st);
+        if (force || !endDateTouched) {
+          endDateInput.value = sd;
+          if (endTimeInput) endTimeInput.value = nextEndTime;
+          return;
+        }
+        const startDt = parseLocal(`${sd}T${st}:00`);
+        const endDt =
+          endDateInput.value && endTimeInput?.value
+            ? parseLocal(`${endDateInput.value}T${endTimeInput.value}:00`)
+            : null;
+        if (!startDt || !endDt || endDt <= startDt) {
+          endDateInput.value = sd;
+          if (endTimeInput) endTimeInput.value = nextEndTime;
+        }
+      };
+
+      const handleStartChange = () => {
+        syncEndFromStart();
+        clearError();
+      };
+
       allDayInput.addEventListener("change", () => {
         const checked = allDayInput.checked;
         timeFields.forEach((field) => field.classList.toggle("hidden", checked));
-        if (checked && endDateInput.value && startDateInput.value && endDateInput.value < startDateInput.value) {
-          endDateInput.value = startDateInput.value;
+        if (checked) {
+          if (!endDateTouched || !endDateInput.value || endDateInput.value < startDateInput.value) {
+            endDateInput.value = startDateInput.value;
+          }
+        } else {
+          syncEndFromStart();
         }
         clearError();
       });
-      startDateInput.addEventListener("change", () => {
-        if (allDayInput.checked && endDateInput.value < startDateInput.value) {
-          endDateInput.value = startDateInput.value;
-        }
+      startDateInput.addEventListener("input", handleStartChange);
+      startDateInput.addEventListener("change", handleStartChange);
+      startTimeInput?.addEventListener("input", handleStartChange);
+      startTimeInput?.addEventListener("change", handleStartChange);
+      endDateInput.addEventListener("input", () => {
+        endDateTouched = true;
+        clearError();
+      });
+      endDateInput.addEventListener("change", () => {
+        endDateTouched = true;
+        clearError();
+      });
+      endTimeInput?.addEventListener("input", () => {
+        endDateTouched = true;
+        clearError();
+      });
+      endTimeInput?.addEventListener("change", () => {
+        endDateTouched = true;
         clearError();
       });
       form.addEventListener("input", (event) => {
