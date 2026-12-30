@@ -444,6 +444,7 @@ GitHub Actions will run the test suite on pushes and pull requests using `.githu
 ├── Dockerfile
 ├── docker-compose.yml
 ├── .env.example
+├── LICENSE
 └── README.md
 ```
 
@@ -497,5 +498,11 @@ Choosing a palette adopts its accent automatically; the custom accent control ca
 - **TheMealDB attribution & key.** Recipe data and imagery come from [TheMealDB](https://www.themealdb.com/) and are credited in the lookup modal and imported recipes. The development key `1` is intended for testing; for a public app, add your own key in Settings → Integrations. Imported recipe images load from `themealdb.com` (allowlisted in the app’s CSP).
 - **Kroger (optional).** Requires your own Kroger developer app credentials and a redirect URI registered in Kroger. Product matching is heuristic and manual override is available; price and package estimates can differ from checkout. Add to cart requires connecting a Kroger account with the `cart.basic:write` scope and may depend on API access approved for your Kroger app. Kroger credentials and tokens stay in your local database and are only sent to `api.kroger.com` when you use the integration.
 - **Docker not required for preview.** `python app/server.py` gives the exact same app on localhost; Docker is only packaging for the server.
-#   G i o C a l e n d a r  
- 
+
+---
+
+## License
+
+GioCalendar is open source software released under the [MIT License](LICENSE). You are free to use, modify, and self-host it, including for commercial purposes, provided the copyright notice and permission notice are included in copies or substantial portions of the software. See [LICENSE](LICENSE) for the full text.
+
+Third-party assets and integrations retain their own licenses and terms: Font Awesome SVG icons keep their embedded license headers, TheMealDB data and imagery are attributed in the app, and optional Kroger integration use is subject to Kroger’s developer terms.
