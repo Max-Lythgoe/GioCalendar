@@ -1,0 +1,27 @@
+# Runtime data (SQLite database lives here for local previews)
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Logs and local backups
+*.log
+*.tgz
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

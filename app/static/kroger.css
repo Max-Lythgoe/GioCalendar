@@ -1,0 +1,563 @@
+/* Optional Kroger integration styles. Delete this file with kroger.js/kroger.py
+   to remove the integration completely. */
+
+.kroger-settings-placeholder:empty,
+.kroger-grocery-placeholder:empty {
+  display: none;
+}
+
+.kroger-optional-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.kroger-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kroger-block + .kroger-block {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.kroger-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kroger-redirect-field {
+  grid-column: 1 / -1;
+}
+
+.kroger-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kroger-store-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-2);
+}
+
+.kroger-store-icon {
+  display: inline-flex;
+  color: var(--accent-text);
+  margin-top: 1px;
+  flex: none;
+}
+
+.kroger-store-copy {
+  min-width: 0;
+}
+
+.kroger-store-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.kroger-store-address,
+.kroger-store-id {
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.kroger-store-id {
+  color: var(--text-3);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.kroger-store-change-label {
+  margin-top: -4px;
+}
+
+.kroger-store-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.kroger-store-search .input {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.kroger-store-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.kroger-store-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kroger-store-result:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.kroger-store-result:focus-visible,
+.kroger-product-result:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.kroger-store-result-name {
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.kroger-store-result-address {
+  font-size: 11.5px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.kroger-inline-note {
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.kroger-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kroger-modality-row {
+  align-items: center;
+}
+
+/* ------------------------------------------------------- grocery price panel */
+
+.kroger-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.kroger-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kroger-panel-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kroger-panel-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.kroger-panel-titles {
+  min-width: 0;
+}
+
+.kroger-panel-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.kroger-panel-store {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.kroger-panel-sub {
+  color: var(--text-2);
+  font-size: 12px;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.kroger-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: none;
+}
+
+.kroger-panel-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.kroger-estimate strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.kroger-counts {
+  color: var(--text-2);
+}
+
+.kroger-connect-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kroger-rows {
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.kroger-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.85fr) minmax(0, 1.65fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.kroger-row:last-child {
+  border-bottom: 0;
+}
+
+.kroger-row-grocery {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kroger-row-name {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.kroger-row-qty {
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+.kroger-row-product {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kroger-product-link {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.kroger-product-link:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.kroger-row-meta {
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kroger-stock-warning {
+  color: var(--danger-text);
+  font-weight: 650;
+}
+
+.kroger-row-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 64px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kroger-row-price-main {
+  white-space: nowrap;
+}
+
+.kroger-price {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kroger-price-sale {
+  color: var(--accent-text);
+}
+
+.kroger-price-regular {
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 550;
+  margin-left: 4px;
+  text-decoration: line-through;
+}
+
+.kroger-price-unknown {
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.kroger-row-total {
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.kroger-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  flex: none;
+}
+
+.kroger-row.unmatched .kroger-row-meta {
+  color: var(--text-3);
+}
+
+.kroger-empty {
+  padding: 16px;
+  color: var(--text-2);
+  font-size: 13px;
+  text-align: center;
+}
+
+.kroger-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-3);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ----------------------------------------------------- product search modal */
+
+.kroger-product-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.kroger-product-search .search-box {
+  flex: 1;
+  max-width: none;
+}
+
+.kroger-product-results {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.kroger-product-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kroger-product-result:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+}
+
+.kroger-product-result:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.kroger-product-result-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kroger-product-result-name {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kroger-product-result-meta {
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.kroger-product-result-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 620px) {
+  .kroger-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kroger-store-search .input {
+    max-width: none;
+  }
+
+  .kroger-panel-actions {
+    width: 100%;
+  }
+
+  .kroger-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "grocery actions"
+      "product product"
+      "price price";
+    align-items: start;
+    row-gap: 6px;
+  }
+
+  .kroger-row-grocery {
+    grid-area: grocery;
+  }
+
+  .kroger-row-product {
+    grid-area: product;
+  }
+
+  .kroger-row-price {
+    grid-area: price;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .kroger-row-actions {
+    grid-area: actions;
+  }
+
+  .kroger-product-search {
+    flex-wrap: wrap;
+  }
+
+  .kroger-product-search .search-box {
+    flex-basis: 100%;
+  }
+
+  .kroger-product-result {
+    align-items: flex-start;
+  }
+}

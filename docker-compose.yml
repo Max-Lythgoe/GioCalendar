@@ -1,0 +1,25 @@
+services:
+  giocalendar:
+    build: .
+    container_name: giocalendar
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      # Used for "now", all-day events, and converting synced calendar times.
+      TZ: ${TZ:-UTC}
+      # Leave empty to disable login (fine for trusted local networks only).
+      # Set a long shared password before exposing the app to the internet.
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      # Optional extra secret for signing login cookies. Derived from APP_PASSWORD if empty.
+      APP_SECRET: ${APP_SECRET:-}
+      # How often enabled ICS subscriptions refresh in the background.
+      SYNC_INTERVAL_MINUTES: ${SYNC_INTERVAL_MINUTES:-30}
+      # Optional fallback keys (Settings → Integrations overrides them).
+      MEALDB_API_KEY: ${MEALDB_API_KEY:-}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+    volumes:
+      - giocalendar_data:/data
+
+volumes:
+  giocalendar_data:
